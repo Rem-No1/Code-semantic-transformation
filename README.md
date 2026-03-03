@@ -27,7 +27,7 @@ robust_transform/
 ├─ transform_utils.py             # XML/srcML/数据集处理公共工具
 ├─ name_obfuscator.py             # 标识符混淆名生成器
 ├─ test_srcml_transforms.py       # 每种变换的最小回归测试
-└─ README.md
+
 ```
 
 ## 2. 整体工作流程
@@ -628,68 +628,3 @@ return x + get_hardcode_1();
 - helper 名会避开现有全局函数/声明名
 - 跳过 `case` 标签、数组下标等更敏感的位置
 
-## 10. 语义保持是如何尽量保证的
-
-这套实现追求的是“尽量语义保持”，不是形式化证明的绝对等价。主要靠以下手段降低风险：
-
-- 基于语法树节点操作，而不是裸字符串替换
-- 跳过容易破坏语义的场景
-  - `continue` 的 `for -> while`
-  - 成员访问、类型名、label、goto
-  - 无花括号单语句体中的前插声明
-- 对失败变换自动回退到原代码
-- 提供最小化编译回归测试
-
-## 11. 已知限制
-
-发布时建议明确说明以下限制：
-
-- 当前主要面向 C，不是完整 C++ 变换框架
-- 变换结果的格式化风格可能和原代码不同
-- 个别变换带随机性，同一输入在不同 seed 下结果可能不同
-- “能编译”不等于“对所有复杂边界场景都严格语义等价”
-- 部分入口脚本当前默认输入输出路径并不完全统一，发布时建议用户显式传参
-
-## 12. 测试方法
-
-项目已包含最小回归测试文件 [test_srcml_transforms.py](./test_srcml_transforms.py)。
-
-运行方式：
-
-```powershell
-python -m unittest robust_transform\test_srcml_transforms.py -v
-```
-
-测试会检查：
-
-- 每种变换都能实际触发
-- 输出包含预期结构
-- 输出代码可以通过 `gcc -fsyntax-only`
-
-## 13. 如果你要新增一种变换
-
-推荐流程：
-
-1. 在 [srcml_transforms.py](./srcml_transforms.py) 中实现新的 mutator
-2. 封装成 `def transform_name(code: str, rng: random.Random) -> str`
-3. 注册到对应的变换字典
-4. 在 [test_srcml_transforms.py](./test_srcml_transforms.py) 中增加一个最小测试样例
-5. 跑一遍：
-
-```powershell
-python -m unittest robust_transform\test_srcml_transforms.py -v
-```
-
-## 14. 推荐引用方式
-
-如果你准备把它发布到 GitHub，建议在仓库主页说明中突出下面几点：
-
-- 这是一个 `srcML-based semantic-preserving C code augmentation toolkit`
-- 支持 lexical / expression / control-flow / dataflow 四类变换
-- 支持 JSON 数据集批量增强
-- 包含最小可运行测试，便于复现实验
-
-如果你愿意，我还可以继续帮你做两件事：
-
-1. 把这份 README 再整理成更适合 GitHub 展示的“中英双语版”。  
-2. 顺手补一个仓库根目录级别的英文 `README.md` 简介和示例截图结构。  
