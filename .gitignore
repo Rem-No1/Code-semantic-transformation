@@ -1,0 +1,16 @@
+# common
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# node
+node_modules/
+
+# python
+__pycache__/
+.venv/
+*.pyc
+
+# secrets
+.env

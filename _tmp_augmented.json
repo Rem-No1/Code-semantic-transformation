@@ -1,0 +1,53 @@
+[
+  {
+    "id": 3,
+    "language": "C",
+    "code": "void Sample_Func()\r\n{\r\n    char * Stop_Generation_61;\r\n    char dataBuffer[100] = \"\";\r\n    Stop_Generation_61 = dataBuffer;\r\n    {\r\n#ifdef _WIN32\r\n        WSADATA wsaData;\r\n        int wsaDataInit = 0;\r\n#endif\r\n        int recvResult;\r\n        struct sockaddr_in service;\r\n        char *replace;\r\n        SOCKET connectSocket = INVALID_SOCKET;\r\n        size_t dataLen = strlen(Stop_Generation_61);\r\n        do\r\n        {\r\n#ifdef _WIN32\r\n            if (WSAStartup(MAKEWORD(2,2), &wsaData) != NO_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            wsaDataInit = 1;\r\n#endif\r\n            connectSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);\r\n            if (connectSocket == INVALID_SOCKET)\r\n            {\r\n                break;\r\n            }\r\n            memset(&service, 0, sizeof(service));\r\n            service.sin_family = AF_INET;\r\n            service.sin_addr.s_addr = inet_addr(IP_ADDRESS);\r\n            service.sin_port = htons(TCP_PORT);\r\n            if (connect(connectSocket, (struct sockaddr*)&service, sizeof(service)) == SOCKET_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            recvResult = recv(connectSocket, (char *)(Stop_Generation_61 + dataLen), sizeof(char) * (100 - dataLen - 1), 0);\r\n            if (recvResult == SOCKET_ERROR || recvResult == 0)\r\n            {\r\n                break;\r\n            }\r\n            Stop_Generation_61[dataLen + recvResult / sizeof(char)] = '\\0';\r\n            replace = strchr(Stop_Generation_61, '\\r');\r\n            if (replace)\r\n            {\r\n                *replace = '\\0';\r\n            }\r\n            replace = strchr(Stop_Generation_61, '\\n');\r\n            if (replace)\r\n            {\r\n                *replace = '\\0';\r\n            }\r\n        }\r\n        while (0);\r\n        if (connectSocket != INVALID_SOCKET)\r\n        {\r\n            CLOSE_SOCKET(connectSocket);\r\n        }\r\n#ifdef _WIN32\r\n        if (wsaDataInit)\r\n        {\r\n            WSACleanup();\r\n        }\r\n#endif\r\n    }\r\n    {\r\n        HMODULE hModule;\r\n        hModule = LoadLibraryA(Stop_Generation_61);\r\n        if (hModule != NULL)\r\n        {\r\n            FreeLibrary(hModule);\r\n            printLine(\"Library loaded and freed successfully\");\r\n        }\r\n        else\r\n        {\r\n            printLine(\"Unable to load library\");\r\n        }\r\n    }\r\n}",
+    "label": 1,
+    "question": "Given the provided code snippet, would this code trigger CWE-114?",
+    "choices": "A<-->Yes, this code would trigger CWE-114.\n<--->\nB<-->No, this code would not trigger CWE-114.\n<--->\nC<-->Cannot tell due to the lack of information.",
+    "answer": "A",
+    "reason": "The vulnerability arises from network data received via the recv function into the dataBuffer of 100 bytes, where the input size is limited to prevent buffer overflow but no further validation is applied. The received data, after replacing carriage returns and newlines with strchr, is directly passed to LoadLibraryA to load a dynamic library based on the unverified string. An attacker controlling the connection defined by IP_ADDRESS and TCP_PORT can send a crafted path, causing LoadLibraryA to load a malicious DLL from an arbitrary location, leading to remote code execution. The absence of input sanitization for library paths, combined with the unsafe use of network-derived data in a sensitive API, creates a critical security flaw.",
+    "source_id": 0,
+    "variant_index": 1,
+    "is_transformed": true,
+    "transform_category": "mixed",
+    "transformations": [
+      "obfuscate_local_variables"
+    ]
+  },
+  {
+    "id": 4,
+    "language": "C",
+    "code": "const char* CDDQDDOQOODDDQOOO = \"Library loaded and freed successfully\";\r\nconst char* undefined_behavior_89 = \"C:\\\\Windows\\\\System32\\\\winsrv.dll\";\r\nstatic Sample_Func()\r\n{\r\n    char * data;\r\n    char dataBuffer[100] = \"\";\r\n    data = dataBuffer;\r\n    strcpy(data, undefined_behavior_89);\r\n    {\r\n        HMODULE hModule;\r\n        hModule = LoadLibraryA(data);\r\n        if (hModule != NULL)\r\n        {\r\n            FreeLibrary(hModule);\r\n            printLine(CDDQDDOQOODDDQOOO);\r\n        }\r\n        else\r\n        const char* DfLR3hqAjgGhpp6S5r19 = \"Unable to load library\";\r\n{\r\n            printLine(DfLR3hqAjgGhpp6S5r19);\r\n        }\r\n    }\r\n}",
+    "label": 0,
+    "question": "Given the provided code snippet, would this code trigger CWE-114?",
+    "choices": "A<-->Yes, this code would trigger CWE-114.\n<--->\nB<-->No, this code would not trigger CWE-114.\n<--->\nC<-->Cannot tell due to the lack of information.",
+    "answer": "B",
+    "reason": "The input path is a hardcoded literal string \"C:\\\\Windows\\\\System32\\\\winsrv.dll\", which is copied into a 100-character buffer via strcpy, ensuring the source length is predetermined and fits within the allocated space to prevent overflow. LoadLibraryA is invoked with this fixed path, and the code checks if the returned HMODULE is non-NULL before calling FreeLibrary, demonstrating proper error handling and resource cleanup. The use of printLine statements provides operational feedback for success or failure scenarios, enhancing traceability. By relying on a static data source, the code avoids external input dependencies that could introduce injection risks, and the buffer size is explicitly defined to accommodate the specific string safely.",
+    "source_id": 1,
+    "variant_index": 1,
+    "is_transformed": true,
+    "transform_category": "mixed",
+    "transformations": [
+      "extract_call_argument_literals"
+    ]
+  },
+  {
+    "id": 5,
+    "language": "C",
+    "code": "void Sample_Func()\r\n{\r\n    if(0){int dead_1 = 100;\r\ndead_1++;\r\n}\r\nchar * data;\r\n    char dataBuffer[100] = \"\";\r\n    data = dataBuffer;\r\n    {\r\n#ifdef _WIN32\r\n        WSADATA wsaData;\r\n        int wsaDataInit = 0;\r\n#endif\r\n        int recvResult;\r\n        struct sockaddr_in service;\r\n        char *replace;\r\n        SOCKET listenSocket = INVALID_SOCKET;\r\n        SOCKET acceptSocket = INVALID_SOCKET;\r\n        size_t dataLen = strlen(data);\r\n        do\r\n        {\r\n#ifdef _WIN32\r\n            if (WSAStartup(MAKEWORD(2,2), &wsaData) != NO_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            wsaDataInit = 1;\r\n#endif\r\n            listenSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);\r\n            if (listenSocket == INVALID_SOCKET)\r\n            {\r\n                break;\r\n            }\r\n            memset(&service, 0, sizeof(service));\r\n            service.sin_family = AF_INET;\r\n            service.sin_addr.s_addr = INADDR_ANY;\r\n            service.sin_port = htons(TCP_PORT);\r\n            if (bind(listenSocket, (struct sockaddr*)&service, sizeof(service)) == SOCKET_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            if (listen(listenSocket, LISTEN_BACKLOG) == SOCKET_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            acceptSocket = accept(listenSocket, NULL, NULL);\r\n            if (acceptSocket == SOCKET_ERROR)\r\n            {\r\n                break;\r\n            }\r\n            recvResult = recv(acceptSocket, (char *)(data + dataLen), sizeof(char) * (100 - dataLen - 1), 0);\r\n            if (recvResult == SOCKET_ERROR || recvResult == 0)\r\n            {\r\n                if(0){int dead_3 = 100;\r\ndead_3++;\r\n}\r\nbreak;\r\n            }\r\n            data[dataLen + recvResult / sizeof(char)] = '\\0';\r\n            replace = strchr(data, '\\r');\r\n            if (replace)\r\n            {\r\n                *replace = '\\0';\r\n            }\r\n            replace = strchr(data, '\\n');\r\n            if (replace)\r\n            {\r\n                *replace = '\\0';\r\n            if(0){int dead_4 = 100;\r\ndead_4++;\r\n}\r\n}\r\n        }\r\n        while (0);\r\n        if (listenSocket != INVALID_SOCKET)\r\n        {\r\n            CLOSE_SOCKET(listenSocket);\r\n        }\r\n        if (acceptSocket != INVALID_SOCKET)\r\n        {\r\n            CLOSE_SOCKET(acceptSocket);\r\n        if(0){int dead_5 = 100;\r\ndead_5++;\r\n}\r\n}\r\n#ifdef _WIN32\r\n        if (wsaDataInit)\r\n        {\r\n            if(0){int dead_6 = 100;\r\ndead_6++;\r\n}\r\nWSACleanup();\r\n        }\r\n#endif\r\n    if(0){int dead_2 = 100;\r\ndead_2++;\r\n}\r\n}\r\n    {\r\n        if(0){int dead_7 = 100;\r\ndead_7++;\r\n}\r\nHMODULE hModule;\r\n        hModule = LoadLibraryA(data);\r\n        if (hModule != NULL)\r\n        {\r\n            FreeLibrary(hModule);\r\n            printLine(\"Library loaded and freed successfully\");\r\n        }\r\n        else\r\n        {\r\n            printLine(\"Unable to load library\");\r\n        }\r\n    }\r\n}",
+    "label": 1,
+    "question": "Given the provided code snippet, would this code trigger CWE-114?",
+    "choices": "A<-->Yes, this code would trigger CWE-114.\n<--->\nB<-->No, this code would not trigger CWE-114.\n<--->\nC<-->Cannot tell due to the lack of information.",
+    "answer": "A",
+    "reason": "The code receives network data through the recv call into the data buffer without any validation beyond stripping carriage returns and newlines via strchr. This unverified input is then directly passed to LoadLibraryA, which uses it as a library name for dynamic loading. An attacker can connect to the socket and supply a malicious path, such as to a crafted DLL, leading to arbitrary code execution. The vulnerability stems from the absence of input sanitization and the unsafe use of network-controlled data in a sensitive API call.",
+    "source_id": 2,
+    "variant_index": 1,
+    "is_transformed": true,
+    "transform_category": "mixed",
+    "transformations": [
+      "inject_dead_code"
+    ]
+  }
+]
